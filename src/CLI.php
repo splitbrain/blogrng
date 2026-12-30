@@ -114,13 +114,13 @@ class CLI extends PSR3CLI
         echo <<<EOT
             IndieBlog.page Wrapped {$year} ✨
 
-            This year, {$stats['newFeeds']} new blogs joined the index 🆕, bringing the total to {$stats['allFeeds']} working blogs.
+            {$stats['newFeeds']} new blogs joined this year 🆕, for a total of {$stats['allFeeds']} working blogs.
 
-            {$stats['blogs']} blogs published {$stats['posts']} posts ✍️. The typical blog posted {$stats['medianPosts']} times. {$stats['singlePostBlogs']} blogs posted only once, and {$stats['dailyBlogs']} blogs posted more than once a day on average 🏃.
+            {$stats['blogs']} blogs published {$stats['posts']} posts ✍️. The typical blog wrote {$stats['medianPosts']}, while {$stats['singlePostBlogs']} stopped at one and {$stats['dailyBlogs']} managed more than one a day 🏃.
 
             {$stats['comebacks']} blogs came back after a silent year 👋.
 
-            Bloggers wrote the most on {$stats['busiestWeekday']}s and the least on {$stats['quietestWeekday']}s 📅. {$stats['busiestMonth']} was the top month, {$stats['quietestMonth']} the slowest. The record day was {$busiestDay}, with {$busiestDayPosts} new posts 🔥.
+            {$stats['busiestWeekday']}s saw the most posts, {$stats['quietestWeekday']}s the fewest 📅. {$stats['busiestMonth']} was the top month, {$stats['quietestMonth']} the slowest. The record day was {$busiestDay}, with {$busiestDayPosts} posts 🔥.
 
             Happy blogging in {$nextyear}! 🎉
 
