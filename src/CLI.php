@@ -55,7 +55,7 @@ class CLI extends PSR3CLI
         $options->registerOption('force', 'Force a refresh of the feed', 'f', false, 'rss');
 
         $options->registerCommand('wrapped', 'Wrap up the year');
-        $options->registerOption('year', 'The year to wrap up', 'y', false, 'wrapped');
+        $options->registerOption('year', 'The year to wrap up', 'y', true, 'wrapped');
     }
 
     /** @inheritdoc */
@@ -103,29 +103,27 @@ class CLI extends PSR3CLI
     protected function wrapped($year)
     {
         $wrapped = new Wrapped();
-        $current = $wrapped->all((int)$year);
-        $last = $wrapped->all((int)$year - 1);
+        $stats = $wrapped->range(...$wrapped->window((int)$year));
 
-        $errors = number_format($current['thisYearFeedsWithErrors'] + $last['thisYearFeedsWithErrors']);
-        $current = array_map('number_format', $current);
-        $last = array_map('number_format', $last);
-        $lastyear = $year - 1;
+        $busiestDay = gmdate('j F Y', $stats['busiestDay']['day']);
+        $busiestDayPosts = number_format($stats['busiestDay']['cnt']);
+        unset($stats['busiestDay']);
+        $stats = array_map(fn($value) => is_int($value) ? number_format($value) : $value, $stats);
         $nextyear = $year + 1;
-
 
         echo <<<EOT
             IndieBlog.page Wrapped {$year} ✨
 
-            This year, the index grew {$current['newFeeds']} new blogs 🆕, bringing the total to {$current['allFeeds']} active blogs.
-            
-            Together, these blogs published {$current['newPosts']} new posts in {$year} ✍️ (compared to {$last['newPosts']} last year 📈).
+            This year, {$stats['newFeeds']} new blogs joined the index 🆕, bringing the total to {$stats['allFeeds']} working blogs.
 
-            {$current['feedsWithNoPosts']} blogs didn’t publish anything this year 😴 — {$current['lastYearFeedsWithNoPosts']} of them were only added in {$lastyear} 😲.
+            {$stats['blogs']} blogs published {$stats['posts']} posts ✍️. The typical blog posted {$stats['medianPosts']} times. {$stats['singlePostBlogs']} blogs posted only once, and {$stats['dailyBlogs']} blogs posted more than once a day on average 🏃.
 
-            In total, {$current['overallFeedsWithErrors']} blogs that were once part of IndieBlog.page now return errors and may have shut down ⚠️.
-            {$errors} of those were added in {$lastyear} or {$year} 😞.
-            
+            {$stats['comebacks']} blogs came back after a silent year 👋.
+
+            Bloggers wrote the most on {$stats['busiestWeekday']}s and the least on {$stats['quietestWeekday']}s 📅. {$stats['busiestMonth']} was the top month, {$stats['quietestMonth']} the slowest. The record day was {$busiestDay}, with {$busiestDayPosts} new posts 🔥.
+
             Happy blogging in {$nextyear}! 🎉
+
             EOT;
 
         return 0;
